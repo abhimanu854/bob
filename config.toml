@@ -4,7 +4,7 @@
 # Backend: "ollama" (already installed) or "openai" (e.g., llama.cpp llama-server)
 backend = "ollama"
 base_url = "http://localhost:11434"
-model = "qwen2.5:0.5b"
+model = "qwen2.5:1.5b"
 temperature = 0.6
 num_ctx = 2048
 num_thread = 4

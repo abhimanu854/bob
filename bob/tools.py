@@ -33,6 +33,12 @@ def get_time() -> str:
     return now.strftime("It's %I:%M %p on %A, %B %d, %Y.")
 
 
+def get_relative_date(offset_days: int, label: str) -> str:
+    """Return yesterday's, today's, or tomorrow's exact local date."""
+    target = dt.datetime.now() + dt.timedelta(days=offset_days)
+    return target.strftime(f"{label} is %A, %B %d, %Y.")
+
+
 def _read_ram_summary() -> str:
     meminfo: dict[str, int] = {}
     for line in Path("/proc/meminfo").read_text(encoding="utf-8").splitlines():
@@ -119,8 +125,12 @@ def maybe_run_tool(user_text: str) -> str | None:
     if not text:
         return None
 
-    # Time / date
-    if re.search(r"\b(what(?:'s| is) the time|current time|what time is it|date today|what day is it)\b", text):
+    # Time / date (including yesterday / today / tomorrow)
+    if re.search(r"\btomorrow\b", text) and re.search(r"\b(date|day|what)\b", text):
+        return get_relative_date(1, "Tomorrow")
+    if re.search(r"\byesterday\b", text) and re.search(r"\b(date|day|what)\b", text):
+        return get_relative_date(-1, "Yesterday")
+    if re.search(r"\b(what(?:'s| is|'s the| is the) time|where(?:'s| is) the time|current time|time now|time is it|date today|what day is it|today's date|what's the date|what is the date)\b", text):
         return get_time()
 
     # System stats
