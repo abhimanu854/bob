@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>B.O.B. — Local Assistant</title>
+<style>
+  :root {
+    --bg: #040914;
+    --panel: rgba(8, 22, 42, 0.78);
+    --border: rgba(0, 229, 255, 0.28);
+    --cyan: #00e5ff;
+    --cyan-dim: rgba(0, 229, 255, 0.14);
+    --text: #d8f6ff;
+    --muted: #6ea8bd;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", system-ui, monospace;
+    background: radial-gradient(circle at 50% 20%, #091d36 0%, var(--bg) 65%);
+    color: var(--text);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 24px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(4, 12, 24, 0.85);
+    font-size: 13px;
+    letter-spacing: 2px;
+  }
+  header .title { color: var(--cyan); font-weight: 700; font-size: 16px; }
+  #stats { color: var(--muted); font-size: 11px; letter-spacing: 0.5px; }
+  main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 280px 1fr;
+    gap: 16px;
+    padding: 16px 24px;
+    overflow: hidden;
+  }
+  .core-panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    padding: 20px;
+  }
+  .orb-wrap {
+    position: relative;
+    width: 170px;
+    height: 170px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 2px solid var(--cyan);
+    box-shadow: 0 0 18px rgba(0, 229, 255, 0.35);
+    animation: spin 10s linear infinite;
+  }
+  .ring.r1 { width: 170px; height: 170px; border-style: dashed; opacity: 0.5; }
+  .ring.r2 { width: 132px; height: 132px; border-top-color: transparent; animation-direction: reverse; animation-duration: 6s; }
+  .orb {
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #b8f9ff 0%, #00e5ff 45%, #005b7a 100%);
+    box-shadow: 0 0 36px rgba(0, 229, 255, 0.75);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+  }
+  .orb.active { animation: pulse 1s ease-in-out infinite; }
+  @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); box-shadow: 0 0 30px rgba(0, 229, 255, 0.7); }
+    50% { transform: scale(1.12); box-shadow: 0 0 55px rgba(0, 229, 255, 1); }
+  }
+  #status {
+    font-size: 12px;
+    letter-spacing: 3px;
+    color: var(--cyan);
+    text-transform: uppercase;
+  }
+  #metrics { font-size: 11px; color: var(--muted); text-align: center; }
+  .chat-panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  #messages {
+    flex: 1;
+    padding: 18px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .msg {
+    max-width: 78%;
+    padding: 10px 14px;
+    border-radius: 10px;
+    font-size: 14px;
+    line-height: 1.45;
+    white-space: pre-wrap;
+  }
+  .msg.user {
+    align-self: flex-end;
+    background: rgba(0, 229, 255, 0.16);
+    border: 1px solid var(--cyan);
+  }
+  .msg.bob {
+    align-self: flex-start;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+  }
+  .input-bar {
+    display: flex;
+    gap: 10px;
+    padding: 12px;
+    border-top: 1px solid var(--border);
+    background: rgba(4, 12, 24, 0.7);
+  }
+  input[type="text"] {
+    flex: 1;
+    background: rgba(0, 0, 0, 0.35);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: var(--text);
+    font-size: 14px;
+    outline: none;
+  }
+  input[type="text"]:focus { border-color: var(--cyan); box-shadow: 0 0 10px var(--cyan-dim); }
+  button {
+    background: var(--cyan-dim);
+    border: 1px solid var(--cyan);
+    color: var(--cyan);
+    border-radius: 8px;
+    padding: 10px 16px;
+    cursor: pointer;
+    font-weight: 600;
+    letter-spacing: 1px;
+  }
+  button:hover { background: var(--cyan); color: #02101a; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="title">B.O.B. // OFFLINE CORE</div>
+    <div id="stats">Loading system telemetry...</div>
+  </header>
+  <main>
+    <section class="core-panel">
+      <div class="orb-wrap">
+        <div class="ring r1"></div>
+        <div class="ring r2"></div>
+        <div id="orb" class="orb"></div>
+      </div>
+      <div id="status">STANDBY</div>
+      <div id="metrics">Ready for command.</div>
+    </section>
+    <section class="chat-panel">
+      <div id="messages">
+        <div class="msg bob">B.O.B. online. Standing by for your command.</div>
+      </div>
+      <form class="input-bar" id="chat-form">
+        <button type="button" id="mic-btn">MIC</button>
+        <input type="text" id="prompt" placeholder="Type a command or click MIC to speak..." autocomplete="off" />
+        <button type="submit">SEND</button>
+      </form>
+    </section>
+  </main>
+<script>
+  const messagesEl = document.getElementById("messages");
+  const statusEl = document.getElementById("status");
+  const metricsEl = document.getElementById("metrics");
+  const orbEl = document.getElementById("orb");
+  const statsEl = document.getElementById("stats");
+  const promptEl = document.getElementById("prompt");
+
+  function addMsg(role, text) {
+    const div = document.createElement("div");
+    div.className = "msg " + role;
+    div.textContent = text;
+    messagesEl.appendChild(div);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
+
+  async function refreshStats() {
+    try {
+      const r = await fetch("/api/stats");
+      const d = await r.json();
+      statsEl.textContent = d.stats.replace(/\n/g, "  |  ");
+    } catch {}
+  }
+  refreshStats();
+  setInterval(refreshStats, 5000);
+
+  document.getElementById("mic-btn").addEventListener("click", async () => {
+    statusEl.textContent = "LISTENING";
+    orbEl.classList.add("active");
+    try {
+      const r = await fetch("/api/voice", { method: "POST" });
+      const d = await r.json();
+      if (d.transcript) addMsg("user", d.transcript);
+      if (d.reply) addMsg("bob", d.reply);
+      if (d.error) addMsg("bob", d.error);
+      metricsEl.textContent = d.meta || "";
+    } catch (err) {
+      addMsg("bob", "Voice error: " + err);
+    } finally {
+      statusEl.textContent = "STANDBY";
+      orbEl.classList.remove("active");
+    }
+  });
+
+  document.getElementById("chat-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const text = promptEl.value.trim();
+    if (!text) return;
+    promptEl.value = "";
+    addMsg("user", text);
+    statusEl.textContent = "THINKING";
+    orbEl.classList.add("active");
+    try {
+      const r = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: text }),
+      });
+      const d = await r.json();
+      addMsg("bob", d.reply || d.error || "No response.");
+      metricsEl.textContent = d.meta || "";
+    } catch (err) {
+      addMsg("bob", "Connection error: " + err);
+    } finally {
+      statusEl.textContent = "STANDBY";
+      orbEl.classList.remove("active");
+    }
+  });
+</script>
+</body>
+</html>

@@ -33,6 +33,7 @@ def _stream_ollama(
             "temperature": config.temperature,
             "num_ctx": config.num_ctx,
             "num_thread": config.num_thread,
+            "num_predict": config.num_predict,
         },
     }
     req = urllib.request.Request(

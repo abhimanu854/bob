@@ -27,6 +27,20 @@ def _strip_wake_phrase(text: str) -> str | None:
     return text[match.end():].strip()
 
 
+CYAN = "\033[96m"
+DIM = "\033[2m"
+BOLD = "\033[1m"
+RESET = "\033[0m"
+
+
+def _print_hud(model_name: str, tts_engine: str) -> None:
+    print(f"{CYAN}{BOLD}")
+    print("  ╔══════════════════════════════════════════════╗")
+    print("  ║        ◉  B.O.B. // OFFLINE CORE  ◉          ║")
+    print("  ╚══════════════════════════════════════════════╝")
+    print(f"{RESET}{DIM}  LLM: {model_name}  │  TTS: {tts_engine}  │  Say 'Hey Bob...'{RESET}\n")
+
+
 def _handle_command(
     command: str,
     cfg,
@@ -36,18 +50,18 @@ def _handle_command(
     mem_path: Path,
     max_msgs: int,
 ) -> None:
-    print(f"You: {command}")
+    print(f"{BOLD}  YOU ▸{RESET} {command}")
 
     tool_reply = maybe_run_tool(command)
     if tool_reply is not None:
-        print(f"{cfg.bob.name}: {tool_reply}")
+        print(f"{CYAN}{BOLD}  BOB ▸{RESET} {tool_reply}")
         handle = tts.start_speak(tool_reply)
         _wait_or_interrupt(handle)
-        print("  [tool: live]\n")
+        print(f"{DIM}  └─ tool: live{RESET}\n")
         return
 
     messages.append({"role": "user", "content": command})
-    print(f"{cfg.bob.name}: ", end="", flush=True)
+    print(f"{CYAN}{BOLD}  BOB ▸{RESET} ", end="", flush=True)
     reply_parts: list[str] = []
     chunks, metrics = stream_chat(cfg.llm, messages)
     for chunk in chunks:
@@ -61,12 +75,14 @@ def _handle_command(
         save_messages(mem_path, messages, max_msgs)
 
     t_tts_start = time.perf_counter()
+    print(f"{DIM}  [synthesizing voice...]{RESET}", end="\r", flush=True)
     handle = tts.start_speak(reply)
+    print(" " * 32, end="\r", flush=True)
     interrupted = _wait_or_interrupt(handle)
     t_tts = time.perf_counter() - t_tts_start
     ttft = f"{metrics.ttft_seconds:.2f}s" if metrics.ttft_seconds is not None else "n/a"
     status = "interrupted" if interrupted else "done"
-    print(f"  [llm_ttft: {ttft} | llm_total: {metrics.total_seconds:.2f}s | tts({status}): {t_tts:.2f}s]\n")
+    print(f"{DIM}  └─ ttft: {ttft} │ total: {metrics.total_seconds:.2f}s │ tts({status}): {t_tts:.2f}s{RESET}\n")
 
 
 def main() -> int:
@@ -90,7 +106,7 @@ def main() -> int:
     else:
         messages = [{"role": "system", "content": cfg.bob.system_prompt}]
 
-    print(f"{cfg.bob.name} Hands-Free Wake ready. Say 'Hey Bob...' anytime. (Ctrl+C to quit)\n")
+    _print_hud(cfg.llm.model, tts.active_engine())
 
     while True:
         with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:

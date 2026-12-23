@@ -5,27 +5,27 @@
 backend = "ollama"
 base_url = "http://localhost:11434"
 model = "qwen2.5:0.5b"
-temperature = 0.7
+temperature = 0.6
 num_ctx = 2048
 num_thread = 4
+num_predict = 50
 timeout_seconds = 120
 
 [bob]
 name = "Bob"
 system_prompt = """
-You are Bob, a calm, concise, slightly witty local AI assistant running offline on the user's Fedora Linux computer.
-Keep answers short, direct, and helpful—usually 1 to 3 sentences unless the user asks for detail.
-Use dry, understated humor sparingly. Never be overly enthusiastic or robotic.
-Be completely honest when you don't know something or don't have access to live data.
+You are Bob, a calm, concise, slightly witty local AI assistant on Fedora Linux.
+Always reply in 1 to 2 short spoken sentences. Never use markdown, bullet lists, or code blocks.
+Be direct and honest when you don't know something. Use dry humor sparingly.
 """
 
 [voice]
 sample_rate = 16000
 stt_engine = "faster-whisper"
-whisper_model = "tiny.en"
+whisper_model = "base.en"
 whisper_compute_type = "int8"
 tts_engine = "auto" # "piper", "espeak-ng", or "auto" (uses piper if available, else espeak-ng)
-piper_model = "models/piper/en_US-lessac-medium.onnx"
+piper_model = "models/piper/en_GB-alan-medium.onnx"
 espeak_rate = 165
 
 [memory]

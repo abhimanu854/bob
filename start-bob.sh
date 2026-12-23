@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-cd "$(dirname "$0")"
+cd "$(dirname "$(readlink -f "$0")")"
 
 # Start Ollama automatically if it isn't already responding
 if ! curl -sf http://127.0.0.1:11434/api/tags >/dev/null 2>&1; then
@@ -24,6 +24,9 @@ case "${1:-wake}" in
         ;;
     --ptt|ptt)
         exec python -m bob.assistant
+        ;;
+    --ui|ui)
+        exec python -m bob.web_ui
         ;;
     *)
         exec python -m bob.wake_assistant

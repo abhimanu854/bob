@@ -45,7 +45,7 @@ class SpeechToText:
         """Transcribe a WAV file to plain text."""
         model = self._load()
         audio = _load_wav_as_float32(audio_path)
-        kwargs: dict[str, Any] = {"beam_size": 1, "vad_filter": True}
+        kwargs: dict[str, Any] = {"beam_size": 3, "vad_filter": True}
         if initial_prompt:
             kwargs["initial_prompt"] = initial_prompt
         segments, _info = model.transcribe(audio, **kwargs)
