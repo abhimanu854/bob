@@ -7,15 +7,22 @@ import urllib.error
 
 from bob.config import load_config
 from bob.llm import stream_chat
+from bob.memory import clear_memory, load_memory_config, load_messages, save_messages
+from bob.tools import maybe_run_tool
 
 
 def main() -> int:
     cfg = load_config()
-    messages: list[dict[str, str]] = [
-        {"role": "system", "content": cfg.bob.system_prompt}
-    ]
+    mem_enabled, mem_path, max_msgs = load_memory_config()
+    if mem_enabled:
+        messages = load_messages(mem_path, cfg.bob.system_prompt, max_msgs)
+    else:
+        messages = [{"role": "system", "content": cfg.bob.system_prompt}]
 
+    restored = max(0, len(messages) - 1)
     print(f"{cfg.bob.name} is ready. (backend={cfg.llm.backend}, model={cfg.llm.model})")
+    if mem_enabled and restored:
+        print(f"Loaded {restored} message(s) from {mem_path.name}.")
     print("Commands: /reset to clear history, /quit to exit.\n")
 
     while True:
@@ -32,7 +39,14 @@ def main() -> int:
             return 0
         if user_text == "/reset":
             messages = [{"role": "system", "content": cfg.bob.system_prompt}]
-            print(f"[{cfg.bob.name}: conversation reset]\n")
+            if mem_enabled:
+                clear_memory(mem_path)
+            print(f"[{cfg.bob.name}: conversation & memory reset]\n")
+            continue
+
+        tool_reply = maybe_run_tool(user_text)
+        if tool_reply is not None:
+            print(f"{cfg.bob.name}: {tool_reply}\n  [tool: live, no LLM call]\n")
             continue
 
         messages.append({"role": "user", "content": user_text})
@@ -56,6 +70,8 @@ def main() -> int:
 
         reply = "".join(reply_parts)
         messages.append({"role": "assistant", "content": reply})
+        if mem_enabled:
+            save_messages(mem_path, messages, max_msgs)
 
         ttft = f"{metrics.ttft_seconds:.2f}s" if metrics.ttft_seconds is not None else "n/a"
         print(f"\n  [ttft: {ttft} | total: {metrics.total_seconds:.2f}s | chunks: {metrics.chunks}]\n")

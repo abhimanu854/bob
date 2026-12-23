@@ -50,8 +50,8 @@ To use `llama.cpp`'s `llama-server` instead, set `backend = "openai"` and `base_
 - [x] **Phase 1:** Terminal text chat with streaming replies and Bob's system prompt
 - [x] **Phase 2:** Push-to-talk voice input (`faster-whisper`) and spoken replies (`espeak-ng`/Piper)
 - [x] **Phase 3:** Hands-free silence-stopped listening & barge-in interruption (`bob.assistant`)
-- [ ] **Phase 4:** Local, readable session memory
-- [ ] **Phase 5:** Allow-listed tools (time, system stats, apps, timers)
+- [x] **Phase 4:** Local, readable session memory (`memory.json`)
+- [x] **Phase 5:** Allow-listed tools (time, live system stats, apps, timers)
 
 ## Measured Latency (Pentium Gold 7505, 3.4 GiB RAM, CPU-only)
 

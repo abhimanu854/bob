@@ -28,3 +28,8 @@ tts_engine = "auto" # "piper", "espeak-ng", or "auto" (uses piper if available, 
 piper_model = "models/piper/en_US-lessac-medium.onnx"
 espeak_rate = 165
 
+[memory]
+enabled = true
+path = "memory.json"
+max_messages = 20
+

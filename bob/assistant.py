@@ -14,7 +14,9 @@ from pathlib import Path
 
 from bob.config import DEFAULT_CONFIG_PATH, load_config
 from bob.llm import stream_chat
+from bob.memory import load_memory_config, load_messages, save_messages
 from bob.stt import SpeechToText
+from bob.tools import maybe_run_tool
 from bob.tts import SpeechHandle, TextToSpeech
 
 
@@ -113,11 +115,16 @@ def main() -> int:
         espeak_rate=int(vcfg.get("espeak_rate", 165)),
     )
 
-    messages: list[dict[str, str]] = [
-        {"role": "system", "content": cfg.bob.system_prompt}
-    ]
+    mem_enabled, mem_path, max_msgs = load_memory_config()
+    if mem_enabled:
+        messages = load_messages(mem_path, cfg.bob.system_prompt, max_msgs)
+    else:
+        messages = [{"role": "system", "content": cfg.bob.system_prompt}]
 
-    print(f"{cfg.bob.name} Assistant (Phase 3) ready. TTS engine: {tts.active_engine()}")
+    restored = max(0, len(messages) - 1)
+    print(f"{cfg.bob.name} Assistant (Phase 3/4) ready. TTS engine: {tts.active_engine()}")
+    if mem_enabled and restored:
+        print(f"Loaded {restored} message(s) from {mem_path.name}.")
     print("Press Enter to speak (auto-stops on silence). Press Enter while Bob speaks to interrupt.")
     print("Type 'q' + Enter to quit.\n")
 
@@ -146,6 +153,17 @@ def main() -> int:
                 continue
 
             print(f"You: {transcript}")
+
+            tool_reply = maybe_run_tool(transcript)
+            if tool_reply is not None:
+                print(f"{cfg.bob.name}: {tool_reply}")
+                t_tts_start = time.perf_counter()
+                handle = tts.start_speak(tool_reply)
+                _wait_or_interrupt(handle)
+                t_tts = time.perf_counter() - t_tts_start
+                print(f"  [rec: {t_rec:.2f}s | stt: {t_stt:.2f}s | tool: live | tts: {t_tts:.2f}s]\n")
+                continue
+
             messages.append({"role": "user", "content": transcript})
 
             print(f"{cfg.bob.name}: ", end="", flush=True)
@@ -158,6 +176,8 @@ def main() -> int:
 
             reply = "".join(reply_parts)
             messages.append({"role": "assistant", "content": reply})
+            if mem_enabled:
+                save_messages(mem_path, messages, max_msgs)
 
             t_tts_start = time.perf_counter()
             handle = tts.start_speak(reply)
