@@ -41,9 +41,12 @@ class SpeechToText:
         self._model = WhisperModel(self.model_name, device="cpu", compute_type=self.compute_type)
         return self._model
 
-    def transcribe(self, audio_path: Path) -> str:
+    def transcribe(self, audio_path: Path, initial_prompt: str | None = None) -> str:
         """Transcribe a WAV file to plain text."""
         model = self._load()
         audio = _load_wav_as_float32(audio_path)
-        segments, _info = model.transcribe(audio, beam_size=1, vad_filter=True)
+        kwargs: dict[str, Any] = {"beam_size": 1, "vad_filter": True}
+        if initial_prompt:
+            kwargs["initial_prompt"] = initial_prompt
+        segments, _info = model.transcribe(audio, **kwargs)
         return " ".join(seg.text.strip() for seg in segments if seg.text.strip()).strip()
