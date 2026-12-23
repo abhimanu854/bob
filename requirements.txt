@@ -1,0 +1,2 @@
+# Phase 1 uses only the Python standard library (zero external dependencies).
+# Phase 2+ dependencies (STT, TTS, wake word) will be added here after approval.
