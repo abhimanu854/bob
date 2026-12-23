@@ -18,17 +18,20 @@ fi
 # shellcheck disable=SC1091
 source .venv/bin/activate
 
-case "${1:-wake}" in
+case "${1:-tui}" in
     --text|text)
         exec python -m bob.cli
         ;;
     --ptt|ptt)
         exec python -m bob.assistant
         ;;
+    --wake|wake)
+        exec python -m bob.wake_assistant
+        ;;
     --ui|ui)
         exec python -m bob.web_ui
         ;;
-    *)
-        exec python -m bob.wake_assistant
+    --tui|tui|*)
+        exec python -m bob.tui
         ;;
 esac

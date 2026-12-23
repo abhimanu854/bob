@@ -38,14 +38,26 @@ class SpeechToText:
                 "faster-whisper is not installed in .venv. "
                 "Install it with `pip install faster-whisper` (if wheels are available for Python 3.14)."
             ) from exc
-        self._model = WhisperModel(self.model_name, device="cpu", compute_type=self.compute_type)
+        try:
+            self._model = WhisperModel(
+                self.model_name,
+                device="cpu",
+                compute_type=self.compute_type,
+                local_files_only=True,
+            )
+        except Exception:  # noqa: BLE001
+            self._model = WhisperModel(
+                self.model_name,
+                device="cpu",
+                compute_type=self.compute_type,
+            )
         return self._model
 
     def transcribe(self, audio_path: Path, initial_prompt: str | None = None) -> str:
         """Transcribe a WAV file to plain text."""
         model = self._load()
         audio = _load_wav_as_float32(audio_path)
-        kwargs: dict[str, Any] = {"beam_size": 3, "vad_filter": True}
+        kwargs: dict[str, Any] = {"beam_size": 3, "vad_filter": False}
         if initial_prompt:
             kwargs["initial_prompt"] = initial_prompt
         segments, _info = model.transcribe(audio, **kwargs)

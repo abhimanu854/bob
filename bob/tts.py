@@ -53,7 +53,10 @@ class TextToSpeech:
         espeak_rate: int = 165,
     ) -> None:
         self.engine = engine.lower()
-        self.piper_model = Path(piper_model)
+        model_path = Path(piper_model)
+        if not model_path.is_absolute():
+            model_path = Path(__file__).resolve().parent.parent / model_path
+        self.piper_model = model_path
         self.espeak_rate = espeak_rate
 
     def _has_piper(self) -> bool:
